@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Registro de Ocorrência — Guarda Municipal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1C2B45;
+    --navy-deep:#10192B;
+    --slate:#48586E;
+    --paper:#F7F4EC;
+    --paper-line:#E4DDC9;
+    --gold:#A6822A;
+    --gold-light:#C9A648;
+    --red:#B23A3A;
+    --red-deep:#8C2C2C;
+    --ink:#1A1A1A;
+    --ink-soft:#5B6472;
+    --ok:#3E6B4F;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:#0F1626;
+    background-image:
+      radial-gradient(circle at 20% -10%, rgba(166,130,42,0.15), transparent 45%),
+      radial-gradient(circle at 100% 110%, rgba(28,43,69,0.6), transparent 50%);
+    min-height:100vh;
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:28px 14px 60px;
+  }
+  .app{
+    width:100%;
+    max-width:460px;
+  }
+
+  /* ===== Header / letterhead ===== */
+  .letterhead{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:18px 20px;
+    background:linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+    border-radius:14px 14px 0 0;
+    border:1px solid rgba(201,166,72,0.35);
+    border-bottom:none;
+  }
+  .badge{flex:0 0 auto;}
+  .letterhead .titles{flex:1;min-width:0;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.16em;
+    color:var(--gold-light);
+    text-transform:uppercase;
+    margin:0 0 3px;
+  }
+  .title{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size:19px;
+    color:#F3EFE2;
+    margin:0;
+    line-height:1.2;
+  }
+
+  /* ===== Main card ===== */
+  .card{
+    background:var(--paper);
+    border:1px solid rgba(201,166,72,0.35);
+    border-top:none;
+    border-radius:0 0 14px 14px;
+    padding:26px 20px 22px;
+  }
+
+  /* ===== Recorder ===== */
+  .recorder{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:8px 0 22px;
+    border-bottom:1px dashed var(--paper-line);
+    margin-bottom:20px;
+  }
+  .seal-wrap{
+    position:relative;
+    width:132px;
+    height:132px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .ring{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:2px solid var(--red);
+    opacity:0;
+  }
+  .recorder.live .ring{
+    animation:pulse 1.8s ease-out infinite;
+  }
+  .recorder.live .ring.r2{animation-delay:0.6s;}
+  .recorder.live .ring.r3{animation-delay:1.2s;}
+  @keyframes pulse{
+    0%{transform:scale(0.72);opacity:0.55;}
+    100%{transform:scale(1.18);opacity:0;}
+  }
+  .seal-btn{
+    position:relative;
+    width:96px;
+    height:96px;
+    border-radius:50%;
+    border:3px solid var(--gold);
+    background:radial-gradient(circle at 35% 30%, var(--navy) 0%, var(--navy-deep) 75%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(16,25,43,0.35);
+    transition:transform .15s ease, border-color .2s ease, background .3s ease;
+  }
+  .seal-btn:hover{transform:translateY(-1px);}
+  .seal-btn:active{transform:translateY(0px) scale(0.97);}
+  .seal-btn:focus-visible{outline:3px solid var(--gold-light);outline-offset:3px;}
+  .recorder.live .seal-btn{
+    border-color:var(--red);
+    background:radial-gradient(circle at 35% 30%, var(--red) 0%, var(--red-deep) 75%);
+  }
+  .seal-btn svg{width:34px;height:34px;}
+
+  .rec-status{
+    margin-top:14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    letter-spacing:0.02em;
+    text-align:center;
+    min-height:16px;
+  }
+  .rec-status .dot{
+    display:inline-block;
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--red);
+    margin-right:6px;
+    vertical-align:middle;
+    opacity:0;
+  }
+  .recorder.live .rec-status .dot{opacity:1;animation:blink 1.1s ease-in-out infinite;}
+  @keyframes blink{50%{opacity:0.25;}}
+
+  /* ===== Transcript notepad ===== */
+  .section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--slate);
+    margin:0 0 8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .word-count{color:#9AA5B4;font-weight:400;}
+  .notepad{
+    background:repeating-linear-gradient(
+      var(--paper) 0px, var(--paper) 27px, var(--paper-line) 28px
+    );
+    border:1px solid var(--paper-line);
+    border-radius:8px;
+    padding:12px 14px;
+    min-height:112px;
+    font-family:'Source Serif 4', serif;
+    font-size:15px;
+    line-height:28px;
+    color:var(--ink);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .notepad[contenteditable="true"]:focus{outline:2px solid var(--gold-light);outline-offset:1px;}
+  .notepad .placeholder{color:#A8A198;font-style:italic;}
+  .notepad .interim{color:#A8A198;}
+
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+  button.btn{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    border-radius:8px;
+    padding:11px 16px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:filter .15s ease, transform .1s ease;
+  }
+  button.btn:active{transform:translateY(1px);}
+  button.btn:focus-visible{outline:3px solid var(--gold-light);outline-offset:2px;}
+  button.btn:disabled{opacity:0.45;cursor:not-allowed;}
+  .btn-primary{
+    background:var(--navy);
+    color:#F3EFE2;
+    flex:1;
+  }
+  .btn-primary:hover:not(:disabled){filter:brightness(1.15);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--slate);
+    border-color:var(--paper-line);
+  }
+  .btn-ghost:hover:not(:disabled){background:#EFE9D8;}
+
+  .status-msg{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:10px;
+    line-height:1.5;
+  }
+  .status-msg.error{color:var(--red-deep);}
+  .status-msg.ok{color:var(--ok);}
+
+  /* ===== Output document ===== */
+  .doc-wrap{
+    margin-top:26px;
+    display:none;
+  }
+  .doc-wrap.show{display:block;}
+  .doc{
+    position:relative;
+    background:#FFFDF7;
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    padding:22px 20px 20px;
+    box-shadow:0 3px 0 var(--paper-line);
+    overflow:hidden;
+  }
+  .doc-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--slate);
+    border-bottom:1px solid var(--paper-line);
+    padding-bottom:10px;
+    margin-bottom:14px;
+    letter-spacing:0.03em;
+  }
+  .doc-meta div span{display:block;color:var(--ink);font-size:11.5px;margin-top:2px;}
+  .doc-title{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size:15px;
+    text-align:center;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    margin:0 0 16px;
+    color:var(--navy);
+  }
+  .doc-body{
+    width:100%;
+    min-height:160px;
+    border:none;
+    resize:vertical;
+    background:transparent;
+    font-family:'Source Serif 4', serif;
+    font-size:15px;
+    line-height:1.7;
+    text-align:justify;
+    color:var(--ink);
+    padding:0;
+  }
+  .doc-body:focus{outline:none;background:rgba(201,166,72,0.06);}
+
+  .stamp{
+    position:absolute;
+    right:-6px;
+    bottom:-6px;
+    width:104px;
+    height:104px;
+    opacity:0.5;
+    pointer-events:none;
+  }
+  .stamp text{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:6.6px;
+    fill:var(--red);
+    letter-spacing:1.5px;
+  }
+  .stamp circle{stroke:var(--red);}
+
+  .doc-actions{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+  }
+
+  .disclaimer{
+    font-size:11.5px;
+    color:#8B93A0;
+    text-align:center;
+    margin-top:16px;
+    line-height:1.5;
+    padding:0 6px;
+  }
+
+  .visually-hidden{
+    position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="letterhead">
+    <div class="badge">
+      <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+        <path d="M20 2 L35 9 V19 C35 29 28.5 35.5 20 38 C11.5 35.5 5 29 5 19 V9 Z"
+          fill="none" stroke="#C9A648" stroke-width="1.6"/>
+        <path d="M20 9 V31 M12 15 H28" stroke="#C9A648" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="titles">
+      <p class="eyebrow">Guarda Municipal</p>
+      <h1 class="title">Registro de Ocorrência por Voz</h1>
+    </div>
+  </div>
+
+  <div class="card">
+
+    <div class="recorder" id="recorderBox">
+      <div class="seal-wrap">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <button class="seal-btn" id="micBtn" aria-pressed="false" aria-label="Iniciar ou parar gravação">
+          <svg id="micIcon" viewBox="0 0 24 24" fill="none" stroke="#F3EFE2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
+      </div>
+      <p class="rec-status" id="recStatus"><span class="dot"></span>Toque no microfone e relate a ocorrência</p>
+    </div>
+
+    <p class="section-label">
+      <span>Relato falado</span>
+      <span class="word-count" id="wordCount"></span>
+    </p>
+    <div class="notepad" id="transcript" contenteditable="true">
+      <span class="placeholder">O texto reconhecido por voz aparece aqui. Você também pode digitar ou corrigir diretamente.</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="formalizeBtn" disabled>Formalizar Texto</button>
+      <button class="btn btn-ghost" id="clearBtn">Limpar</button>
+    </div>
+    <p class="status-msg" id="statusMsg"></p>
+
+    <div class="doc-wrap" id="docWrap">
+      <p class="section-label"><span>Minuta formalizada</span></p>
+      <div class="doc">
+        <div class="doc-meta">
+          <div>PROTOCOLO<span id="protocolNum">—</span></div>
+          <div style="text-align:right">DATA / HORA<span id="protocolDate">—</span></div>
+        </div>
+        <p class="doc-title">Relato dos Fatos</p>
+        <textarea class="doc-body" id="docBody" spellcheck="true"></textarea>
+
+        <svg class="stamp" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="46" fill="none" stroke-width="1.2"/>
+          <circle cx="60" cy="60" r="38" fill="none" stroke-width="1"/>
+          <path id="stampCurve" d="M 60 22 A 38 38 0 1 1 59.9 22" fill="none"/>
+          <text>
+            <textPath href="#stampCurve" startOffset="0%">MINUTA · CONFERIR ANTES DE REGISTRAR · MINUTA · CONFERIR ANTES DE REGISTRAR ·</textPath>
+          </text>
+        </svg>
+      </div>
+      <div class="doc-actions">
+        <button class="btn btn-primary" id="copyBtn">Copiar Texto</button>
+        <button class="btn btn-ghost" id="redoBtn">Gerar Novamente</button>
+      </div>
+      <p class="disclaimer">Este texto é uma minuta de apoio gerada por IA a partir do relato falado. Confira nomes, endereços, horários e demais dados antes de registrar oficialmente no sistema de Boletim de Ocorrência.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  const micBtn = document.getElementById('micBtn');
+  const recorderBox = document.getElementById('recorderBox');
+  const recStatus = document.getElementById('recStatus');
+  const transcriptEl = document.getElementById('transcript');
+  const wordCountEl = document.getElementById('wordCount');
+  const formalizeBtn = document.getElementById('formalizeBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const statusMsg = document.getElementById('statusMsg');
+  const docWrap = document.getElementById('docWrap');
+  const docBody = document.getElementById('docBody');
+  const protocolNum = document.getElementById('protocolNum');
+  const protocolDate = document.getElementById('protocolDate');
+  const copyBtn = document.getElementById('copyBtn');
+  const redoBtn = document.getElementById('redoBtn');
+
+  let finalText = '';
+  let recognition = null;
+  let listening = false;
+  let hasPlaceholder = true;
+
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function setStatus(msg, type){
+    statusMsg.textContent = msg || '';
+    statusMsg.className = 'status-msg' + (type ? ' ' + type : '');
+  }
+
+  function updateWordCount(){
+    const text = getPlainTranscript();
+    const words = text.trim().length ? text.trim().split(/\s+/).length : 0;
+    wordCountEl.textContent = words ? words + (words === 1 ? ' palavra' : ' palavras') : '';
+    formalizeBtn.disabled = words === 0;
+  }
+
+  function getPlainTranscript(){
+    return transcriptEl.textContent === 'O texto reconhecido por voz aparece aqui. Você também pode digitar ou corrigir diretamente.'
+      ? ''
+      : transcriptEl.textContent;
+  }
+
+  function renderTranscript(interim){
+    hasPlaceholder = false;
+    transcriptEl.innerHTML = '';
+    const finalSpan = document.createTextNode(finalText);
+    transcriptEl.appendChild(finalSpan);
+    if(interim){
+      const span = document.createElement('span');
+      span.className = 'interim';
+      span.textContent = (finalText ? ' ' : '') + interim;
+      transcriptEl.appendChild(span);
+    }
+    updateWordCount();
+  }
+
+  transcriptEl.addEventListener('focus', function(){
+    if(hasPlaceholder){
+      transcriptEl.textContent = '';
+      hasPlaceholder = false;
+    }
+  });
+  transcriptEl.addEventListener('input', function(){
+    finalText = transcriptEl.textContent;
+    updateWordCount();
+  });
+
+  if(!SpeechRecognitionAPI){
+    recStatus.innerHTML = 'Reconhecimento de voz indisponível neste navegador. Digite o relato manualmente abaixo.';
+    micBtn.disabled = true;
+    micBtn.style.opacity = '0.4';
+    micBtn.style.cursor = 'not-allowed';
+  } else {
+    recognition = new SpeechRecognitionAPI();
+    recognition.lang = 'pt-BR';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = function(event){
+      let interim = '';
+      for(let i = event.resultIndex; i < event.results.length; i++){
+        const transcriptPiece = event.results[i][0].transcript;
+        if(event.results[i].isFinal){
+          finalText += (finalText && !finalText.endsWith(' ') ? ' ' : '') + transcriptPiece.trim();
+        } else {
+          interim += transcriptPiece;
+        }
+      }
+      renderTranscript(interim);
+    };
+
+    recognition.onerror = function(event){
+      if(event.error === 'not-allowed' || event.error === 'permission-denied'){
+        setStatus('Permissão de microfone negada. Habilite o acesso ao microfone nas configurações do navegador.', 'error');
+      } else if(event.error === 'no-speech'){
+        // silêncio momentâneo — normal, não interrompe
+      } else {
+        setStatus('Ocorreu um problema no reconhecimento de voz (' + event.error + '). Você pode digitar manualmente.', 'error');
+      }
+    };
+
+    recognition.onend = function(){
+      if(listening){
+        // reinicia automaticamente para permitir relatos longos sem cortes
+        try{ recognition.start(); }catch(e){}
+      }
+    };
+
+    micBtn.addEventListener('click', function(){
+      if(!listening){
+        try{
+          recognition.start();
+          listening = true;
+          recorderBox.classList.add('live');
+          micBtn.setAttribute('aria-pressed', 'true');
+          recStatus.innerHTML = '<span class="dot"></span>Gravando — toque novamente para parar';
+          setStatus('');
+        }catch(e){
+          setStatus('Não foi possível iniciar a gravação. Tente novamente.', 'error');
+        }
+      } else {
+        listening = false;
+        recognition.stop();
+        recorderBox.classList.remove('live');
+        micBtn.setAttribute('aria-pressed', 'false');
+        recStatus.innerHTML = '<span class="dot"></span>Gravação finalizada';
+      }
+    });
+  }
+
+  clearBtn.addEventListener('click', function(){
+    finalText = '';
+    hasPlaceholder = true;
+    transcriptEl.innerHTML = '<span class="placeholder">O texto reconhecido por voz aparece aqui. Você também pode digitar ou corrigir diretamente.</span>';
+    updateWordCount();
+    docWrap.classList.remove('show');
+    setStatus('');
+    recStatus.innerHTML = '<span class="dot"></span>Toque no microfone e relate a ocorrência';
+  });
+
+  function generateProtocol(){
+    const now = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    const id = 'BO-' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
+    protocolNum.textContent = id;
+    protocolDate.textContent = pad(now.getDate()) + '/' + pad(now.getMonth()+1) + '/' + now.getFullYear() + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+  }
+
+  async function formalize(){
+    const raw = getPlainTranscript().trim();
+    if(!raw) return;
+
+    if(listening && recognition){
+      listening = false;
+      recognition.stop();
+      recorderBox.classList.remove('live');
+      micBtn.setAttribute('aria-pressed', 'false');
+    }
+
+    formalizeBtn.disabled = true;
+    formalizeBtn.textContent = 'Formalizando…';
+    setStatus('Convertendo o relato para linguagem formal…');
+
+    const systemPrompt = `Você formata relatos falados de agentes da Guarda Municipal em texto formal para constar em um Boletim de Ocorrência oficial.
+
+Regras obrigatórias:
+- Escreva em português formal, impessoal e em terceira pessoa (ex.: "o agente relatou que...", "foi constatado que...").
+- Preserve TODOS os fatos, nomes, horários, locais, placas e descrições mencionados. Nunca invente, presuma ou acrescente informações que não foram ditas.
+- Se algo estiver ambíguo ou incompleto, mantenha a ambiguidade — não complete lacunas.
+- Corrija apenas desvios naturais da fala (repetições, hesitações, gírias, palavras de preenchimento como "tipo", "né", "aí"), sem alterar o sentido.
+- Organize em parágrafos curtos e cronológicos, com pontuação correta.
+- Não adicione títulos, cabeçalhos, saudações, listas ou comentários — apenas o texto corrido do relato formalizado.
+- Não adicione conclusões jurídicas, tipificação penal ou opiniões que o agente não tenha declarado.
+
+Responda apenas com o texto formalizado, nada mais.`;
+
+    try{
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: [
+            { role: "user", content: "Relato falado a ser formalizado:\n\n" + raw }
+          ]
+        })
+      });
+
+      if(!response.ok){
+        throw new Error('Falha na requisição (' + response.status + ')');
+      }
+
+      const data = await response.json();
+      const textBlock = (data.content || []).find(b => b.type === 'text');
+      const formalized = textBlock ? textBlock.text.trim() : '';
+
+      if(!formalized){
+        throw new Error('Resposta vazia');
+      }
+
+      generateProtocol();
+      docBody.value = formalized;
+      docWrap.classList.add('show');
+      docWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setStatus('Minuta gerada. Revise antes de registrar oficialmente.', 'ok');
+    }catch(err){
+      setStatus('Não foi possível formalizar o texto agora. Tente novamente em instantes.', 'error');
+    }finally{
+      formalizeBtn.disabled = false;
+      formalizeBtn.textContent = 'Formalizar Texto';
+    }
+  }
+
+  formalizeBtn.addEventListener('click', formalize);
+  redoBtn.addEventListener('click', formalize);
+
+  copyBtn.addEventListener('click', async function(){
+    try{
+      await navigator.clipboard.writeText(docBody.value);
+      const original = copyBtn.textContent;
+      copyBtn.textContent = 'Copiado!';
+      setTimeout(() => { copyBtn.textContent = original; }, 1600);
+    }catch(e){
+      setStatus('Não foi possível copiar automaticamente. Selecione o texto manualmente.', 'error');
+    }
+  });
+
+  updateWordCount();
+})();
+</script>
+</body>
+</html>
